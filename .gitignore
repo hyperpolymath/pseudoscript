@@ -108,3 +108,6 @@ sync_report*.txt
 # Allow the brand shim binary (a shell script, not a compiled artefact)
 !bin/
 !bin/*
+
+# Pinned AffineScript compiler (scripts/install-affinescript.sh)
+/.affinescript/

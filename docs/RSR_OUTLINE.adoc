@@ -229,7 +229,7 @@ project/
 * TypeScript/JavaScript (use AffineScript)
 * CUE (use Guile/Nickel)
 * `Dockerfile` (use `Containerfile`)
-* npm, Bun, pnpm, yarn (use Deno)
+* Node.js, yarn (use Bun, then Deno; no further runtime fallback; pnpm is a package manager)
 * Go (use Rust)
 
 == STATE.a2ml

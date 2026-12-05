@@ -602,7 +602,7 @@ build *args:
 
 # Compile one file to typed-wasm
 build-file FILE OUT="out.wasm":
-    scripts/affinescript.sh compile --face pseudo {{FILE}} -o {{OUT}}
+    scripts/affinescript.sh compile --face pseudo {{quote(FILE)}} -o {{quote(OUT)}}
 
 # Build in release mode with optimizations
 build-release *args:
@@ -652,11 +652,11 @@ test *args:
 
 # Type-check one file
 check FILE:
-    scripts/affinescript.sh check --face pseudo {{FILE}}
+    scripts/affinescript.sh check --face pseudo {{quote(FILE)}}
 
 # Show the canonical lowering of a file (debug)
 preview FILE:
-    scripts/affinescript.sh preview-pseudocode {{FILE}}
+    scripts/affinescript.sh preview-pseudocode {{quote(FILE)}}
 
 # Run tests with verbose output
 test-verbose:
@@ -779,7 +779,7 @@ lint:
 
 # Evaluate a file with the interpreter
 run FILE:
-    scripts/affinescript.sh eval --face pseudo {{FILE}}
+    scripts/affinescript.sh eval --face pseudo {{quote(FILE)}}
 
 # Run with verbose output
 run-verbose *args: build

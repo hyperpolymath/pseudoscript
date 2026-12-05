@@ -56,7 +56,7 @@ MAINTENANCE-CHECKLIST.a2ml, or SOFTWARE-DEVELOPMENT-APPROACH.a2ml in the reposit
 | Banned              | Use Instead        |
 |---------------------|--------------------|
 | TypeScript          | AffineScript       |
-| Node.js / yarn      | Bun > Deno > pnpm  |
+| Node.js / yarn      | Bun > Deno; no further runtime fallback; pnpm is a package manager |
 | Go                  | Rust               |
 | Python              | Julia / Rust       |
 

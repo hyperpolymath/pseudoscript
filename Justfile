@@ -584,16 +584,25 @@ verify:
 # BUILD & COMPILE
 # ═══════════════════════════════════════════════════════════════════════════════
 
-# Build the project (debug mode)
+# Build the pinned AffineScript compiler into .affinescript/ (once)
+setup-compiler:
+    scripts/install-affinescript.sh
+
+# Compile every PseudoScript example to typed-wasm under out/
 build *args:
-    @echo "Building {{project}} (debug)..."
-    # TODO: Replace with your build command
-    # Examples:
-    #   cargo build {{args}}                    # Rust
-    #   mix compile {{args}}                    # Elixir
-    #   zig build {{args}}                      # Zig
-    #   deno task build {{args}}                # Deno/ReScript
-    @echo "Build complete"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shopt -s nullglob
+    files=(examples/*.affine)
+    [ ${#files[@]} -gt 0 ] || { echo "no examples/*.affine to build" >&2; exit 1; }
+    mkdir -p out
+    for f in "${files[@]}"; do
+        scripts/affinescript.sh compile --face pseudo "$f" -o "out/$(basename "$f" .affine).wasm" "$@"
+    done
+
+# Compile one file to typed-wasm
+build-file FILE OUT="out.wasm":
+    scripts/affinescript.sh compile --face pseudo {{quote(FILE)}} -o {{quote(OUT)}}
 
 # Build in release mode with optimizations
 build-release *args:
@@ -628,16 +637,26 @@ clean-all: clean
 # TEST & QUALITY
 # ═══════════════════════════════════════════════════════════════════════════════
 
-# Run all tests
+# Type-check every PseudoScript example, then build them all
 test *args:
-    @echo "Running tests..."
-    # TODO: Replace with your test command
-    # Examples:
-    #   cargo test {{args}}
-    #   mix test {{args}}
-    #   zig build test {{args}}
-    #   deno test {{args}}
-    @echo "Tests passed!"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shopt -s nullglob
+    files=(examples/*.affine)
+    [ ${#files[@]} -gt 0 ] || { echo "no examples/*.affine to test" >&2; exit 1; }
+    for f in "${files[@]}"; do
+        scripts/affinescript.sh check --face pseudo "$f" "$@"
+    done
+    just build
+    echo "${#files[@]} example(s) checked and built"
+
+# Type-check one file
+check FILE:
+    scripts/affinescript.sh check --face pseudo {{quote(FILE)}}
+
+# Show the canonical lowering of a file (debug)
+preview FILE:
+    scripts/affinescript.sh preview-pseudocode {{quote(FILE)}}
 
 # Run tests with verbose output
 test-verbose:
@@ -748,22 +767,19 @@ fmt-check:
     #   gleam format --check
 
 # Run linter
+# Lint every PseudoScript example
 lint:
-    @echo "Linting source files..."
-    # TODO: Replace with your linter
-    # Examples:
-    #   cargo clippy -- -D warnings
-    #   mix credo --strict
-    #   gleam check
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for f in examples/*.affine; do scripts/affinescript.sh lint --face pseudo "$f"; done
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # RUN & EXECUTE
 # ═══════════════════════════════════════════════════════════════════════════════
 
-# Run the application
-run *args: build
-    # TODO: Replace with your run command
-    echo "Run not configured yet"
+# Evaluate a file with the interpreter
+run FILE:
+    scripts/affinescript.sh eval --face pseudo {{quote(FILE)}}
 
 # Run with verbose output
 run-verbose *args: build
